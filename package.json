@@ -17,5 +17,9 @@
     "marked": "^13.0.3",
     "sanitize-html": "^2.13.1",
     "ejs": "^3.1.10"
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "@tootallnate/once": "^2.0.1"
   }
 }
