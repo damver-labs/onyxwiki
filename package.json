@@ -1,0 +1,21 @@
+{
+  "name": "homelab-wiki",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zelfgebouwde wiki voor het homelab (Proxmox, Netwerk, Tesla)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo/demo.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "connect-sqlite3": "^0.9.13",
+    "better-sqlite3": "^11.3.0",
+    "bcryptjs": "^2.4.3",
+    "marked": "^13.0.3",
+    "sanitize-html": "^2.13.1",
+    "ejs": "^3.1.10"
+  }
+}

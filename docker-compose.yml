@@ -1,0 +1,19 @@
+# Zelf draaien: docker compose up -d --build   (zie docs/zelf-hosten.md)
+services:
+  wiki:
+    build: .
+    image: onyxwiki
+    container_name: onyxwiki
+    restart: unless-stopped
+    environment:
+      WIKI_SEED_PASSWORD: ${WIKI_SEED_PASSWORD:-}   # leeg = er wordt er een gemaakt, zie docker compose logs
+    ports:
+      - "${POORT:-3400}:3400"
+    volumes:
+      - data:/data
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+volumes:
+  data:

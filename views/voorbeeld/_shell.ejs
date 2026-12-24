@@ -1,0 +1,40 @@
+<%# Rail (desktop), bovenbalk en onderbalk (telefoon). Verwacht: tabs, active, here. %>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#main">Naar de inhoud</a>
+<nav class="rail" aria-label="Hoofdmenu">
+  <a class="mark" href="<%= HOME %>" aria-label="<%= siteTitle %>, overzicht"><%- MARK %></a>
+  <a class="rail-btn" href="<%= HOME %>" <%- active === 'home' ? 'aria-current="page"' : '' %> aria-label="Overzicht"><%- ICONS.index %><span class="tip">Overzicht</span></a>
+  <div class="rail-sep" role="presentation"></div>
+  <% tabs.forEach(function (t) { %>
+    <a class="rail-btn" href="<%= BASE %>/<%= t.slug %>" style="--tab: <%= t.accent %>" <%- active === t.slug ? 'aria-current="page"' : '' %> aria-label="<%= t.label %>"><%- tabIcon(t.slug) %><span class="tip"><%= t.label %></span></a>
+  <% }); %>
+  <div class="rail-sep" role="presentation"></div>
+  <button class="rail-btn" type="button" data-search aria-label="Zoeken (/)"><%- ICONS.search %><span class="tip">Zoeken <span class="muted">/</span></span></button>
+  <div class="rail-foot">
+    <a class="rail-btn" href="<%= BASE %>/instellingen" <%- active === 'settings' ? 'aria-current="page"' : '' %> aria-label="Instellingen"><%- ICONS.settings %><span class="tip">Instellingen</span></a>
+    <form method="post" action="<%= BASE %>/logout"><button class="rail-btn" type="submit" aria-label="Uitloggen"><%- ICONS.logout %><span class="tip">Uitloggen</span></button></form>
+  </div>
+</nav>
+
+<header class="topbar">
+  <a class="mark" href="<%= HOME %>" aria-label="Overzicht"><%- MARK %></a>
+  <b><%= here %></b>
+  <button class="rail-btn" type="button" data-search aria-label="Zoeken"><%- ICONS.search %></button>
+  <a class="rail-btn" href="<%= BASE %>/instellingen" aria-label="Instellingen"><%- ICONS.settings %></a>
+</header>
+
+<nav class="bottombar" style="--n: <%= tabs.length + 1 %>" aria-label="Tabbladen">
+  <a href="<%= HOME %>" <%- active === 'home' ? 'aria-current="page"' : '' %>><%- ICONS.index %>Overzicht</a>
+  <% tabs.forEach(function (t) { %>
+    <a href="<%= BASE %>/<%= t.slug %>" style="--tab: <%= t.accent %>" <%- active === t.slug ? 'aria-current="page"' : '' %>><%- tabIcon(t.slug) %><%= t.label %></a>
+  <% }); %>
+</nav>
+
+<dialog id="searchDlg" aria-label="Zoeken in de wiki">
+  <div class="search-box">
+    <%- ICONS.search %>
+    <input id="searchInput" type="search" placeholder="Zoek op naam, IP, VMID of tekst…" autocomplete="off" aria-controls="searchResults" aria-label="Zoekterm">
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="results" id="searchResults" role="listbox" aria-label="Resultaten" aria-live="polite"></ul>
+</dialog>

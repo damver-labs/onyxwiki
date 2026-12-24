@@ -1,0 +1,16 @@
+<%- include('_head', { title: 'Inloggen · ' + siteTitle, accent: '#38bdf8' }) %>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="login" id="main">
+  <form class="panel" method="post" action="<%= BASE %>/login">
+    <div class="brand"><%- MARK %><b><%= siteTitle %></b></div>
+    <h1>Inloggen</h1>
+    <% if (error) { %><p class="notice err" role="alert" style="margin:0"><%= error %></p><% } %>
+    <label class="field"><span>Gebruikersnaam</span><input class="input" name="username" autocomplete="username" spellcheck="false" required autofocus></label>
+    <label class="field"><span>Wachtwoord</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+    <label class="check"><input type="checkbox" name="remember" value="1"> Ingelogd blijven (30 dagen)</label>
+    <button class="btn primary" type="submit">Inloggen</button>
+  </form>
+</main>
+</body>
+</html>

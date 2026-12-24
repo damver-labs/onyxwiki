@@ -1,0 +1,55 @@
+<%- include('_head', { title: 'Instellingen · ' + siteTitle, accent: '#38bdf8' }) %>
+<body>
+<div class="app no-list">
+  <%- include('_shell', { here: 'Instellingen' }) %>
+  <main class="canvas settings" id="main">
+    <h1 class="title">Instellingen</h1>
+    <p class="sub">Geldt voor de hele wiki.</p>
+    <% if (error) { %><p class="notice err" role="alert" style="margin-top:20px"><%= error %></p><% } %>
+    <% if (saved) { %><p class="notice ok" role="status" style="margin-top:20px">Opgeslagen.</p><% } %>
+
+    <section class="set-row" aria-labelledby="s-wiki">
+      <div><h2 id="s-wiki">Naam</h2><p>Staat in de titel van elk tabblad in je browser.</p></div>
+      <form class="panel" method="post" action="<%= BASE %>/instellingen">
+        <label class="field"><span>Naam van de wiki</span><input class="input" name="site_title" value="<%= settings.site_title %>" required maxlength="60"></label>
+        <div class="row"><button class="btn primary" type="submit">Opslaan</button></div>
+      </form>
+    </section>
+
+    <section class="set-row" aria-labelledby="s-users">
+      <div><h2 id="s-users">Gebruikers</h2><p><span class="num"><%= users.length %></span> <%= users.length === 1 ? 'account kan' : 'accounts kunnen' %> inloggen. De laatste kan niet weg.</p></div>
+      <div class="panel">
+        <ul class="users">
+          <% users.forEach(function (u) { %>
+            <li>
+              <span class="avatar" aria-hidden="true"><%= u.username.slice(0, 1).toUpperCase() %></span>
+              <span class="who"><%= u.username %><% if (u.id === me) { %> <span class="muted">(jij)</span><% } %></span>
+              <% if (users.length > 1) { %>
+                <form class="inline" method="post" action="<%= BASE %>/instellingen/gebruikers/<%= u.id %>/verwijder" data-confirm="Gebruiker <%= u.username %> verwijderen?">
+                  <button class="btn ghost" type="submit">Verwijderen</button>
+                </form>
+              <% } %>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    </section>
+
+    <section class="set-row" aria-labelledby="s-new">
+      <div><h2 id="s-new">Nieuwe gebruiker</h2><p>Kan alles lezen en bewerken.</p></div>
+      <form class="panel" method="post" action="<%= BASE %>/instellingen/gebruikers">
+        <label class="field"><span>Gebruikersnaam</span><input class="input" name="username" required autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Wachtwoord</span><input class="input" type="password" name="password" required minlength="8" autocomplete="new-password" aria-describedby="pw-hint"><small id="pw-hint" class="muted">Minstens 8 tekens.</small></label>
+        <div class="row"><button class="btn primary" type="submit">Gebruiker maken</button></div>
+      </form>
+    </section>
+
+  </main>
+</div>
+<dialog id="confirmDlg"><div class="dlg"><h2 id="confirmText"></h2><p>Dit kan niet ongedaan worden gemaakt.</p><div class="row"><button class="btn ghost" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="confirmGo">Verwijderen</button></div></div></dialog>
+<script>window.WIKI = { base: <%- JSON.stringify(BASE) %> };</script>
+<script src="<%= BASE %>/assets/wiki.js?v=10"></script>
+<script src="<%= BASE %>/assets/ua/ua.js?v=3"></script>
+<script>uaAuto({'.rail-btn[aria-label="Overzicht"]':'grid','.bottombar a[href="/"]':'grid','.bottombar a[href$="/proxmox"]':'server','.bottombar a[href$="/netwerk"]':'wifi','.rail-btn[href$="/proxmox"]':'server','.rail-btn[href$="/netwerk"]':'wifi','.rail-btn[href$="/instellingen"]':'settings','form[action$="/logout"] .rail-btn':'log-out','[data-new]':'plus-circle','#editBtn':'edit','#deleteBtn':'trash','button.copy':'copy','.tb[data-wrap="`"]':'code','.tb[data-block="- "]':'list','.tb[data-insert="table"]':'table','.tb[data-insert="link"]':'link'})</script>
+</body>
+</html>

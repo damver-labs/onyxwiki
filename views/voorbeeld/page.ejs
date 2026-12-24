@@ -1,0 +1,149 @@
+<%
+  const fmt = (d) => d ? new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const here = page ? (page.name || page.title) : tab.label;
+%>
+<%- include('_head', { title: (page ? page.title + ' · ' : '') + tab.label + ' · ' + siteTitle, accent: tab.accent }) %>
+<body>
+<div class="app no-list">
+  <%- include('_shell', { here }) %>
+
+  <aside class="list" id="pageList" aria-label="Pagina's in <%= tab.label %>">
+    <div class="list-head">
+      <h2><%= tab.label %></h2>
+      <span class="count num"><%= list.length %> pagina's</span>
+    </div>
+    <input class="filter" type="search" placeholder="Filter…" autocomplete="off" aria-label="Pagina's filteren" data-filter="#pages">
+    <ul class="pages" id="pages">
+      <% list.forEach(function (p) { %>
+        <li data-text="<%= (p.title + ' ' + (p.ip || '') + ' ' + (p.host || '')).toLowerCase() %>">
+          <a href="<%= BASE %>/<%= tab.slug %>/<%= p.slug %>" <%- page && page.id === p.id ? 'aria-current="page"' : '' %>>
+            <span class="label"><i class="st-dot<%= p.ip ? '' : ' none' %>" <%- p.ip ? 'data-st="' + p.id + '"' : '' %> aria-hidden="true"></i><%= p.name %></span>
+            <% if (p.vmid) { %><span class="vmid"><%= p.vmid %></span><% } %>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+    <button class="new-page" type="button" data-new><%- ICONS.plus %> Nieuwe pagina</button>
+  </aside>
+
+  <main class="canvas" id="main">
+    <details class="list-acc">
+      <summary><span>Alle pagina's in <%= tab.label %></span><span class="num cnt"><%= list.length %></span><%- ICONS.chevron %></summary>
+      <ul class="pages">
+        <% list.forEach(function (p) { %>
+          <li><a href="<%= BASE %>/<%= tab.slug %>/<%= p.slug %>" <%- page && page.id === p.id ? 'aria-current="page"' : '' %>>
+            <span class="label"><i class="st-dot<%= p.ip ? '' : ' none' %>" <%- p.ip ? 'data-st="' + p.id + '"' : '' %> aria-hidden="true"></i><%= p.name %></span>
+            <% if (p.vmid) { %><span class="vmid"><%= p.vmid %></span><% } %>
+          </a></li>
+        <% }); %>
+      </ul>
+      <button class="new-page" type="button" data-new><%- ICONS.plus %> Nieuwe pagina</button>
+    </details>
+
+    <% if (!page) { %>
+      <h1 class="title"><%= tab.label %></h1>
+      <p class="sub">Hier staan nog geen pagina's.</p>
+      <p><button class="btn" type="button" data-new><%- ICONS.plus %> Eerste pagina maken</button></p>
+    <% } else { %>
+    <div class="doc <%= page.toc.length < 2 ? 'no-toc' : '' %>">
+      <article class="sheet">
+        <nav class="crumbs" aria-label="Kruimelpad"><a href="<%= BASE %>/<%= tab.slug %>"><%= tab.label %></a><span>/</span><span><%= page.name %></span></nav>
+        <div class="title-row">
+          <div>
+            <h1 class="title" id="pageTitle"><%= page.name %></h1>
+            <p class="sub">
+              <% if (page.vmid && !page.facts.some((f) => /^vmid$/i.test(f.label))) { %><span class="num nw">VMID <%= page.vmid %></span><span class="sep">·</span><% } %>
+              <span class="nw">Bijgewerkt <%= fmt(page.updated_at) %></span>
+              <% if (page.lastLog) { %><span class="sep">·</span><span class="nw">laatste datum in de tekst <span class="num"><%= page.lastLog %></span></span><% } %>
+            </p>
+          </div>
+          <div class="actions" id="viewActions">
+            <button class="btn" type="button" id="editBtn"><%- ICONS.edit %> Bewerken</button>
+            <button class="btn ghost icon" type="button" id="deleteBtn" aria-label="Pagina verwijderen"><%- ICONS.trash %></button>
+          </div>
+        </div>
+
+        <% if (page.facts.length) { %>
+          <dl class="facts" aria-label="Container">
+            <% page.facts.forEach(function (f) { %>
+              <div class="fact<%= f.value.length > 22 && /[a-z]{3}/i.test(f.value) ? ' long' : '' %>">
+                <dt class="k"><%= f.label %></dt>
+                <dd class="v"><span translate="no"><%= f.value %></span>
+                  <% if (/^ip/i.test(f.label)) { %><span class="brk" aria-hidden="true"></span><span class="stat chip" data-st="<%= page.id %>"><i class="st-dot"></i><span class="st-t">…</span></span><% } %>
+                  <% if (/^(ip|hostname|url|adres)/i.test(f.label)) { %><button class="copy" type="button" data-copy="<%= f.value %>" aria-label="<%= f.label %> kopiëren"><%- ICONS.copy %></button><% } %>
+                </dd>
+              </div>
+            <% }); %>
+          </dl>
+        <% } %>
+
+        <div class="prose" id="renderedContent"><%- page.html %></div>
+
+        <div class="editor" id="editor" hidden>
+          <input class="title-input" id="titleInput" value="<%= page.title %>" aria-label="Titel">
+          <div class="toolbar" role="toolbar" aria-label="Opmaak">
+            <button class="tb" type="button" data-block="## " title="Kop" aria-label="Kop">H2</button>
+            <button class="tb" type="button" data-block="### " title="Subkop" aria-label="Subkop">H3</button>
+            <span class="tb-sep"></span>
+            <button class="tb" type="button" data-wrap="**" title="Vet (Ctrl+B)" aria-label="Vet (Ctrl+B)">B</button>
+            <button class="tb" type="button" data-wrap="`" title="Code" aria-label="Code"><%- ICONS.code %></button>
+            <span class="tb-sep"></span>
+            <button class="tb" type="button" data-block="- " title="Opsomming" aria-label="Opsomming"><%- ICONS.list %></button>
+            <button class="tb" type="button" data-block="- [ ] " title="Afvinklijst" aria-label="Afvinklijst"><%- ICONS.check %></button>
+            <button class="tb" type="button" data-insert="table" title="Tabel" aria-label="Tabel"><%- ICONS.table %></button>
+            <button class="tb" type="button" data-insert="link" title="Link" aria-label="Link"><%- ICONS.link %></button>
+            <button class="tb" type="button" data-insert="log" title="Regel in het logboek met de datum van vandaag" aria-label="Regel in het logboek met de datum van vandaag">Log</button>
+          </div>
+          <div class="split">
+            <textarea class="md" id="mdInput" spellcheck="false" aria-label="Inhoud in Markdown"><%= page.content_md %></textarea>
+            <div class="prose preview" id="mdPreview" aria-label="Voorbeeld"></div>
+          </div>
+          <div class="edit-foot">
+            <span class="hint" aria-live="polite">Ctrl+S om op te slaan, Esc om te stoppen</span>
+            <button class="btn ghost" type="button" id="cancelBtn">Annuleren</button>
+            <button class="btn primary" type="button" id="saveBtn">Opslaan</button>
+          </div>
+        </div>
+      </article>
+
+      <% if (page.toc.length >= 2) { %>
+        <nav class="toc" aria-label="Op deze pagina">
+          <h2>Op deze pagina</h2>
+          <ol>
+            <% page.toc.forEach(function (h) { %>
+              <li><a class="l<%= h.level %>" href="#<%= h.id %>"><span><%= h.text %></span></a></li>
+            <% }); %>
+          </ol>
+        </nav>
+      <% } %>
+    </div>
+    <% } %>
+  </main>
+</div>
+
+<dialog id="newDlg">
+  <form class="dlg" id="newForm">
+    <h2>Nieuwe pagina in <%= tab.label %></h2>
+    <label class="field"><span>Titel</span><input class="input" name="title" required placeholder="Bijvoorbeeld: Frigate (VMID 124)"></label>
+    <div class="row"><button class="btn ghost" type="button" value="cancel" data-close>Annuleren</button><button class="btn primary" type="submit">Aanmaken</button></div>
+  </form>
+</dialog>
+
+<% if (page) { %>
+<dialog id="delDlg">
+  <div class="dlg">
+    <h2>"<%= page.title %>" verwijderen?</h2>
+    <p>De pagina en alle tekst erop zijn daarna weg. Dit kan niet ongedaan worden gemaakt.</p>
+    <div class="row"><button class="btn ghost" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="delGo">Verwijderen</button></div>
+  </div>
+</dialog>
+<% } %>
+
+<script>window.WIKI = { base: <%- JSON.stringify(BASE) %>, tabSlug: <%- JSON.stringify(tab.slug) %>, pageId: <%- JSON.stringify(page ? page.id : null) %> };</script>
+<script src="/vendor/marked.min.js"></script>
+<script src="/vendor/mermaid.min.js"></script>
+<script src="<%= BASE %>/assets/wiki.js?v=10"></script>
+<script src="<%= BASE %>/assets/ua/ua.js?v=3"></script>
+<script>uaAuto({'.rail-btn[aria-label="Overzicht"]':'grid','.bottombar a[href="/"]':'grid','.bottombar a[href$="/proxmox"]':'server','.bottombar a[href$="/netwerk"]':'wifi','.rail-btn[href$="/proxmox"]':'server','.rail-btn[href$="/netwerk"]':'wifi','.rail-btn[href$="/instellingen"]':'settings','form[action$="/logout"] .rail-btn':'log-out','[data-new]':'plus-circle','#editBtn':'edit','#deleteBtn':'trash','button.copy':'copy','.tb[data-wrap="`"]':'code','.tb[data-block="- "]':'list','.tb[data-insert="table"]':'table','.tb[data-insert="link"]':'link'})</script>
+</body>
+</html>

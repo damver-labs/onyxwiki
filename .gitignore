@@ -1,0 +1,11 @@
+node_modules/
+data/
+demo/data/
+.env
+.env.*
+!.env.example
+public/uploads/
+public/prijswatch.json
+__pycache__/
+*.bak*
+meelezer/meelezer.json

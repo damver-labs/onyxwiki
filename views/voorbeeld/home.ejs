@@ -1,0 +1,80 @@
+<%
+  const shown = filter ? pages.filter((p) => p.tab.id === filter.id) : pages;
+  // Proxmox-pagina's met een VMID eerst, op nummer; daarna de rest op naam.
+  const rows = [...shown].sort((a, b) => (a.vmid ? 0 : 1) - (b.vmid ? 0 : 1) || (Number(a.vmid) || 0) - (Number(b.vmid) || 0) || a.name.localeCompare(b.name, 'nl'));
+  const withVmid = pages.filter((p) => p.vmid).length;
+  const day = (d) => {
+    const days = Math.floor((Date.now() - new Date(d)) / 86400000);
+    if (days < 1) return 'vandaag';
+    if (days < 2) return 'gisteren';
+    if (days < 14) return days + ' dagen';
+    return new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  };
+  const newest = recent[0];
+%>
+<%- include('_head', { title: 'Overzicht · ' + siteTitle, accent: filter ? filter.accent : '#38bdf8' }) %>
+<body>
+<div class="app no-list">
+  <%- include('_shell', { here: 'Overzicht' }) %>
+  <main class="canvas home" id="main">
+    <div class="title-row">
+      <div>
+        <h1 class="title">Overzicht</h1>
+        <p class="sub"><span class="num"><%= pages.length %></span> pagina's, waarvan <span class="num"><%= withVmid %></span> containers en VM's<span class="sep">·</span><span data-st-sum>online controleren…</span><% if (newest) { %><span class="sep">·</span>laatst bijgewerkt: <%= newest.name %>, <%= day(newest.updated) %><% } %></p>
+      </div>
+      <div class="actions"><button class="btn" type="button" data-search><%- ICONS.search %> Zoeken <span class="muted mono">/</span></button></div>
+    </div>
+
+    <div class="home-grid">
+      <section aria-labelledby="idx">
+        <h2 id="idx" hidden>Alle pagina's</h2>
+        <div class="index-wrap">
+        <nav class="tabs" aria-label="Filter op tabblad">
+          <a href="<%= HOME %>" <%- !filter ? 'aria-current="page"' : '' %>>Alles<span class="n"><%= pages.length %></span></a>
+          <% tabs.forEach(function (t) { %>
+            <a href="/?tab=<%= t.slug %>" style="--tab: <%= t.accent %>" <%- filter && filter.id === t.id ? 'aria-current="page"' : '' %>><%= t.label %><span class="n"><%= pages.filter((p) => p.tab.id === t.id).length %></span></a>
+          <% }); %>
+        </nav>
+        <div class="toolbar-row">
+          <input class="filter" type="search" placeholder="Filter op naam, IP of host…" autocomplete="off" aria-label="Lijst filteren" data-filter="#indexRows">
+          <span class="count num" data-count><%= rows.length %> pagina's</span>
+        </div>
+        <table class="index">
+          <thead><tr><th class="r">VMID</th><th>Naam</th><th>Status</th><th>IP-adres</th><th>Host</th><th>Tabblad</th><th class="r">Bijgewerkt</th></tr></thead>
+          <tbody id="indexRows">
+            <% rows.forEach(function (p) { %>
+              <tr data-text="<%= (p.title + ' ' + (p.ip || '') + ' ' + (p.host || '') + ' ' + (p.vmid || '')).toLowerCase() %>" style="--tab: <%= p.tab.accent %>">
+                <td class="r vmid mono num"><%- p.vmid ? p.vmid : '<span class="dash">–</span>' %></td>
+                <td class="name"><a href="<%= BASE %>/<%= p.tab.slug %>/<%= p.slug %>"><%= p.name %></a></td>
+                <td class="st"><% if (p.ip) { %><span class="stat" data-st="<%= p.id %>"><i class="st-dot"></i><span class="st-t">Controleren…</span></span><% } else { %><span class="dash">–</span><% } %></td>
+                <td class="ip mono" translate="no"><%- p.ip ? p.ip : '<span class="dash">–</span>' %></td>
+                <td class="host"><%- p.host ? p.host : '<span class="dash">–</span>' %></td>
+                <td class="tabcol"><span class="tag"><i></i><%= p.tab.label %></span></td>
+                <td class="r upd num"><%= day(p.updated) %></td>
+              </tr>
+            <% }); %>
+            <tr class="empty-row" hidden data-empty><td colspan="7">Niets gevonden. Probeer een deel van de naam of het IP-adres.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Samenvatting">
+        <section>
+          <h2>Recent bijgewerkt</h2>
+          <ul class="recent">
+            <% recent.forEach(function (p) { %>
+              <li><a href="<%= BASE %>/<%= p.tab.slug %>/<%= p.slug %>"><span class="t"><%= p.name %></span><span class="m"><%= p.tab.label %> · <%= day(p.updated) %></span></a></li>
+            <% }); %>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+<script>window.WIKI = { base: <%- JSON.stringify(BASE) %> };</script>
+<script src="<%= BASE %>/assets/wiki.js?v=10"></script>
+<script src="<%= BASE %>/assets/ua/ua.js?v=3"></script>
+<script>uaAuto({'.rail-btn[aria-label="Overzicht"]':'grid','.bottombar a[href="/"]':'grid','.bottombar a[href$="/proxmox"]':'server','.bottombar a[href$="/netwerk"]':'wifi','.rail-btn[href$="/proxmox"]':'server','.rail-btn[href$="/netwerk"]':'wifi','.rail-btn[href$="/instellingen"]':'settings','form[action$="/logout"] .rail-btn':'log-out','[data-new]':'plus-circle','#editBtn':'edit','#deleteBtn':'trash','button.copy':'copy','.tb[data-wrap="`"]':'code','.tb[data-block="- "]':'list','.tb[data-insert="table"]':'table','.tb[data-insert="link"]':'link'})</script>
+</body>
+</html>

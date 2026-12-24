@@ -1,0 +1,8 @@
+{
+  "wiki": "http://127.0.0.1:3400",
+  "geheim": "zelfde tekst als in data/nieuw-stand.key",
+  "servers": [
+    { "id": "pve", "titel": "Thuisserver", "thuis": true, "adres": "https://192.168.1.10:8006", "token": "wiki@pve!lees=GEHEIM" }
+  ],
+  "unifi": { "adres": "https://192.168.1.1", "gebruiker": "wiki", "wachtwoord": "GEHEIM" }
+}
